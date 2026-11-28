@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Praktikum 9: Local Storage dan Database pada ResepKu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/custom.css">
+    
+    <style>
+        :root {
+            --primary-color: #111827;
+            --text-color: #374151;
+            --muted-color: #6b7280;
+            --bg-color: #f3f4f6; 
+            --container-bg: #ffffff;
+            --border-color: #e5e7eb;
+            --border-dark: #d1d5db;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.75;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Container utama untuk membungkus seluruh dokumen */
+        .main-document-wrapper {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: var(--container-bg);
+            padding: 60px 80px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border-radius: 8px;
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 0; }
+            .main-document-wrapper { padding: 40px 20px; border-radius: 0; }
+        }
+
+        h1 { font-weight: 700; color: var(--primary-color); margin-bottom: 8px; letter-spacing: -0.02em; font-size: 2.2rem; }
+        h2 { font-weight: 600; font-size: 1.3rem; color: var(--primary-color); margin-top: 1px; margin-bottom: 25px; padding-bottom: 8px; border-bottom: 2px solid var(--primary-color); display: inline-block; }
+        h3 { font-weight: 600; font-size: 1.1rem; color: var(--primary-color); margin-top: 25px; }
+        
+        .justify-text { text-align: justify; text-justify: inter-word; }
+
+        /* --- PEMBATAS KOLOM --- */
+        .column-divider {
+            column-count: 2;
+            column-gap: 40px;
+            column-rule: 1px solid var(--border-dark); 
+        }
+
+        .col-bordered {
+            border-right: 1px solid var(--border-dark);
+        }
+
+        /* List Langkah-langkah  */
+        .step-list-item {
+            border-left: 3px solid var(--bs-secondary);
+            background-color: #f9fafb;
+            padding: 20px 25px;
+            border-radius: 0 6px 6px 0;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--bs-secondary);
+        }
+
+        @media (max-width: 768px) { 
+            .column-divider { column-count: 1; column-rule: none; } 
+            .col-bordered { border-right: none; border-bottom: 1px solid var(--border-dark); padding-bottom: 15px; margin-bottom: 15px; }
+        }
+
+        .metadata {
+            margin-bottom: 40px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        pre[class*="language-"] {
+            background: #ffffff !important;
+            border: 1px solid var(--border-color) !important;
+            padding: 1.2em !important;
+            border-radius: 6px !important;
+            margin-top: 15px !important;
+        }
+        .req-item {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            color: var(--text-color);
+            background-color: var(--container-bg);
+            display: flex;
+            align-items: center;
+        }
+
+        .req-item span {
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        
+    </style>
+</head>
+<body class="bg-ibraaa-gradient">
+
+    <nav class="navbar navbar-expand-md bg-white fixed-top ">
+      <div class="container">
+        <a class="navbar-brand fw-bold link-hover" href="index.html">IM</a>
+
+        <button 
+          class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="nav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link link-hover" href="index.html">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link link-hover" href="about.html">About</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link link-hover" href="portofolio.html">Portfolio</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link link-hover" href="kontak.html">Contact</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link link-hover" href="laprak.html">Report</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container mb-5 mt-5">
+        <article class="main-document-wrapper shadow">
+            <header class="metadata">
+                <div class="row align-items-center">
+                    <div class="col-md-7">
+                        <h6 class="text-uppercase text-muted mb-2" style="letter-spacing: 1.5px; font-size: 0.75rem; font-weight: 600;">Laporan Praktikum 9 - Aplikasi Mobile</h6>
+                        <h1>Local Storage dan Database pada ResepKu</h1>
+                    </div>
+                    <div class="col-md-5 text-md-end mt-3 mt-md-0 text-muted" style="font-size: 0.85rem;">
+                        <span class="d-block text-dark fw-semibold">Ibrahim Mousa Dhani</span>
+                        <span>2411532010</span><br>
+                        <span>IF - Universitas Andalas</span>
+                    </div>
+                </div>
+            </header>
+
+            <main>
+                <section>
+                    <h2>A. Pendahuluan</h2>
+                    <div class="column justify-text small">
+                       <p>Aplikasi mobile tidak hanya perlu menampilkan data, tetapi juga perlu menyimpan informasi yang dipilih atau dimasukkan oleh pengguna. Pada aplikasi ResepKu, pilihan tampilan dan mode tema seharusnya tetap sama ketika aplikasi dibuka kembali. Resep yang sudah ditandai sebagai favorit juga perlu tersimpan agar pengguna tidak perlu memilihnya berulang kali.</p>
+                       <p>Pada praktikum ini, penyimpanan lokal diterapkan menggunakan dua pendekatan. SharedPreferencesAsync digunakan untuk menyimpan pengaturan sederhana, seperti mode gelap dan tampilan grid. Sementara itu, SQLite melalui package sqflite digunakan untuk menyimpan data resep favorit karena data tersebut memiliki struktur yang lebih lengkap dan membutuhkan operasi CRUD. Praktikum juga menambahkan catatan pribadi pada resep favorit melalui proses migrasi database agar data lama tidak hilang.</p>
+                       <p>Selain implementasi fitur, praktikum mencakup pengujian menggunakan penyimpanan tiruan di memori dan SQLite versi komputer. Pengujian tersebut membantu memastikan fungsi provider dan database berjalan tanpa harus selalu menggunakan emulator. Seluruh kegiatan dilakukan dengan melanjutkan project ResepKu dari Modul Praktikum 8</p>                       
+                </section>
+
+
+                <section class="mt-5">
+                    <h2>B. Tujuan Praktikum</h2>
+                    <div class="justify-text small text-muted">
+                        <p class="mb-2">Setelah menyelesaikan modul ini, mahasiswa mampu:</p>
+                        <ul class="ps-3 mb-0">
+                            <li class="mb-1">Menyimpan dan membaca pengaturan aplikasi (mode gelap dan tampilan grid) dengan SharedPreferencesAsync.</li>
+                            <li class="mb-1">Membuat tabel SQLite dan menerapkan operasi Create, Read, dan Delete untuk resep favorit.</li>
+                            <li class="mb-1">Menambah operasi Update (catatan pribadi) beserta migrasi tabel dari versi 1 ke versi 2 tanpa menghapus data.</li>
+                            <li class="mb-1">Menguji kode penyimpanan tanpa emulator dengan SharedPreferences di memori dan sqflite_common_ffi.</li>
+                    </div>
+                </section>
+
+                <section class="mt-5">
+                    <h2>C. Alat</h2>
+                    <div class="justify-text small text-muted">
+                        <p class="mb-2">Perangkat dan dependensi yang digunakan selama praktikum:</p>
+                        <ul class="ps-3 mb-0">
+                            <li class="mb-1">Flutter SDK versi stable, VS Code dengan extension Flutter, dan project resepku dari Modul 8. </li>
+                            <li class="mb-1">Emulator Android atau HP Android. Internet tetap dibutuhkan untuk memuat resep dari dummyjson.com.</li>
+                            <li class="mb-1">Package shared_preferences, sqflite, dan path (Langkah A.1 dan B.1), serta sqflite_common_ffi dan shared_preferences_platform_interface untuk pengujian (Langkah D.1). </li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section class="mt-5">
+                    <h2>D. Langkah-langkah Praktikum</h2>
+
+                    <div>
+                    <h4 class="fw-bold mb-3 pt-3" style="font-size: 1.15rem; color: var(--primary-color);">Bagian A — Pengaturan	dengan	SharedPreferencesAsync </h4>
+                    <p class="justify-text small mb-4"> Bertujuan menyimpan pilihan mode gelap dan tampilan grid sehingga tetap ada setelah aplikasi ditutup.</p>
+                    </div>
+        
+                        <div class="step-list-item justify-text small">
+                            <strong>1. Memasang shared_preferences </strong>
+                            <pre class="language-none">flutter pub add shared_preferences </pre>
+                            <figcaption class="text-muted small text-center pt-3">flutter pub add shared_preferences</figcaption>
+                            <img src="images/ss prak9/a/1.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Perintah tersebut menambahkan package shared_preferences ke project Flutter. Package ini menyediakan SharedPreferencesAsync untuk membaca dan menulis nilai sederhana secara asynchronous. Setelah memasang plugin, aplikasi dihentikan dan dijalankan ulang agar plugin native dimuat dengan benar.</p>
+                        </div>
+
+                        <div class="step-list-item justify-text small">
+                            <strong>2. SettingsProvider </strong>
+                            <p class="mt-1 mb-0">File lib/providers/settings_provider.dart dibuat untuk menjadi pusat pengelolaan pengaturan aplikasi. Provider menyimpan status mode gelap dan grid di dalam field, lalu menyinkronkan nilainya ke SharedPreferencesAsync</p>
+                            <figcaption class="text-muted small text-center pt-3">lib/providers/settings_provider.dart</figcaption>
+                            <img src="images/ss prak9/a/2.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Key disimpan sebagai konstanta agar nama penyimpanan digunakan secara konsisten. Nilai awal false digunakan ketika key belum tersedia. Method load() membaca nilai yang pernah disimpan, sedangkan setGrid() dan setDark() memperbarui state provider serta menyimpan perubahan ke perangkat.</p>
+                        </div>
+
+                        <div class="step-list-item justify-text small">
+                            <strong>3. Memuat pengaturan di main</strong>
+                            <p class="mt-1 mb-0">Ganti seluruh isi lib/main.dart. main kini async: pengaturan dibaca sebelum runApp agar tampilan pertama sudah memakai tema yang benar. FavoriteProvider masih versi Modul 8; bagian ini diubah lagi pada Langkah B.6. ThemeProvider dari Latihan 1 Modul 6 tidak didaftarkan lagi karena mode gelap kini disimpan oleh SettingsProvider; hapus file lib/providers/theme_provider.dart. Setelah file itu dihapus, test/widget_test.dart menampilkan error karena masih memakai ThemeProvider. Aplikasi tetap dapat dijalankan; test diperbaiki pada Langkah D.3. </p>
+                            <figcaption class="text-muted small text-center pt-3">lib/main.dart</figcaption>
+                            <img src="images/ss prak9/a/3.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Fungsi main() diubah menjadi asynchronous. WidgetsFlutterBinding.ensureInitialized() dipanggil sebelum plugin digunakan, kemudian SettingsProvider dibuat dan load() ditunggu sebelum runApp dijalankan. Dengan demikian, tema awal aplikasi sudah mengikuti pengaturan tersimpan.</p>
+                            <p class="mt-1 mb-0">Objek settings dibuat terlebih dahulu sehingga digunakan melalui ChangeNotifierProvider.value. ThemeMode pada MaterialApp kemudian dibaca dari SettingsProvider, sehingga pemilihan antara tema terang dan gelap tidak lagi dikelola oleh ThemeProvider lama.</p>
+                        </div>
+
+                        <div class="step-list-item justify-text small">
+                            <strong>4. Menghubungkan tampilan grid ke SettingsProvider</strong>
+                            <p class="mt-1 mb-0">Di home_page.dart, tambahkan import settings_provider.dart.</p>
+                            <figcaption class="text-muted small text-center pt-3">lib/pages/home_page.dart</figcaption>
+                            <img src="images/ss prak9/a/4.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Hapus field bool _isGrid = false; dari _HomePageState. Pada awal method build, baca nilai dari provider: </p>
+                            <figcaption class="text-muted small text-center pt-3">lib/pages/home_page.dart</figcaption>
+                            <img src="images/ss prak9/a/5.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Di actions pada AppBar, ganti hanya IconButton tampilan grid menjadi berikut. Tombol lain tetap seperti sebelumnya: Cari (Latihan 1 Modul 8), FavoriteBadgeButton, dan Pengaturan. Jangan mengganti seluruh isi actions, karena tombol Cari akan ikut hilang</p>
+                            <figcaption class="text-muted small text-center pt-3">lib/pages/home_page.dart</figcaption>
+                            <img src="images/ss prak9/a/6.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Dengan tombol Cari dari Latihan 1 Modul 8, AppBar berisi empat tombol. Di layar 360 dp, judul (logo dan teks ResepKu) tidak muat lagi, dan widget test pada Bagian D gagal dengan pesan A RenderFlex overflowed. Jika belum, bungkus teks judul dengan Flexible:</p>
+                            <figcaption class="text-muted small text-center pt-3">lib/pages/home_page.dart</figcaption>
+                            <img src="images/ss prak9/a/7.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Terakhir, di builder FutureBuilder, ganti _isGrid pada child RefreshIndicator menjadi isGrid: </p>
+                            <figcaption class="text-muted small text-center pt-3">lib/pages/home_page.dart</figcaption>
+                            <img src="images/ss prak9/a/8.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Setelah field _isGrid dihapus, setiap _isGrid yang tersisa ditandai merah dengan error Undefined name '_isGrid'. Periksa panel Problems di VS Code sampai home_page.dart tidak memiliki error lagi. Jika home_page.dart memakai filter cuisine (Latihan 1 Modul 7), child tersebut berada di dalam Expanded dan memakai daftar hasil filter; yang diganti tetap hanya _isGrid. </p>
+                        </div>
+
+                        <div class="step-list-item justify-text small">
+                            <strong>5. Halaman Pengaturan</strong>
+                            <p class="mt-1 mb-0">Ganti seluruh isi lib/pages/settings_page.dart (dibuat pada Latihan 1 Modul 6). Switch mode gelap kini memakai SettingsProvider, bukan ThemeProvider: </p>
+                            <figcaption class="text-muted small text-center pt-3">lib/pages/settings_page.dart</figcaption>
+                            <img src="images/ss prak9/a/15.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">settings_page.dart diperbarui agar kedua switch membaca nilai dari SettingsProvider. Switch mode gelap menggunakan settings.isDark dan memanggil settings.setDark, sedangkan switch tampilan grid menggunakan settings.isGrid dan memanggil settings.setGrid. Halaman juga menampilkan informasi bahwa pengaturan disimpan di perangkat.</p>
+                        </div>
+
+                         <p><strong>Checkpoint 1</strong></p>
+                        <div class="step-list-item justify-text small mb-5 ">
+                            <p class="mt-1 mb-0">Checkpoint 1 dilakukan dengan Halaman Pengaturan, dan Home dalam mode gelap dengan tampilan grid setelah aplikasi dibuka ulang.</p>
+                            <figcaption class="text-muted small text-center pt-3">Halaman Pengaturan Dark Mode</figcaption>
+                            <img src="images/ss prak9/a/9.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                             <img src="images/ss prak9/a/10.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <figcaption class="text-muted small text-center pt-3">Home dalam mode gelap dengan tampilan grid</figcaption>
+                            <img src="images/ss prak9/a/11.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <figcaption class="text-muted small text-center pt-3">Tampilan setelah dibuka ulang</figcaption>
+                            <img src="images/ss prak9/a/13.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/a/14.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                        </div>
+
+
+                    <div class="mt-4">
+                    <h4 class="fw-bold mb-3 pt-3" style="font-size: 1.15rem; color: var(--primary-color);">Bagian B	— Favorit	Tersimpan	di	SQLite	(Versi	1) </h4>
+                    <p class="justify-text small mb-4">Bertujuan menyimpan resep favorit di tabel SQLite dengan operasi Create, Read, dan Delete. </p>
+                    </div>
+                        
+                        <div class="step-list-item justify-text small">
+                            <strong>1. Memasang sqflite dan path</strong>
+                            <pre class="language-none">flutter pub add sqflite path</pre>
+                            <figcaption class="text-muted small text-center pt-3">Memasang plugin sqflite dan path</figcaption>
+                            <img src="images/ss prak9/b/1.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Package path dipakai untuk menggabungkan folder dan nama file database dengan pemisah yang benar. Ingat: hentikan aplikasi dan jalankan ulang setelah memasang plugin. </p>
+                        </div>
+
+                        <div class="step-list-item justify-text small">
+                            <strong>2.  Recipe.toJson</strong>
+                            <p class="mt-1 mb-0">Seluruh resep akan disimpan sebagai teks JSON di satu kolom. Tambahkan method berikut di dalam class Recipe (lib/models/recipe.dart), setelah factory fromJson: </p>
+                            <figcaption class="text-muted small text-center pt-3">lib/models/recipe.dart</figcaption>
+                            <img src="images/ss prak9/b/2.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Method toJson() ditambahkan pada model Recipe. Method ini merupakan kebalikan dari fromJson(), yaitu mengubah objek Recipe menjadi Map yang dapat dikonversi menjadi teks JSON.</p>
+                             <p class="mt-1 mb-0">Seluruh properti utama resep dimasukkan ke Map. Dengan cara ini, database tidak hanya menyimpan nama resep, tetapi juga informasi yang diperlukan ketika pengguna membuka detail resep dari halaman Favorit.</p>
+
+                        <div class="step-list-item justify-text small">
+                            <strong>3. Membuat model Favorite</strong>
+                            <p class="mt-1 mb-0">Buat file baru. Favorite membungkus Recipe beserta waktu resep disimpan.</p>
+                            <figcaption class="text-muted small text-center pt-3">lib/models/favorite.dart (versi Bagian B)</figcaption>
+                            <img src="images/ss prak9/b/3.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">File lib/models/favorite.dart dibuat untuk membungkus objek Recipe dan waktu saat resep ditambahkan ke favorit. Method toMap() mengubah objek menjadi data yang siap disimpan di SQLite, sedangkan fromMap() membentuk objek Favorite kembali dari satu baris tabel.</p>
+                            <p class="mt-1 mb-0">Kolom data menyimpan resep dalam bentuk JSON. Waktu penyimpanan diubah menjadi milidetik karena SQLite tidak memiliki tipe tanggal khusus. Saat data dibaca, nilai tersebut dikonversi kembali menjadi DateTime.</p>
+                        </div>
+
+                        <div class="step-list-item justify-text small">
+                            <strong>4. Membuat FavoriteDatabase versi 1</strong>
+                            <p class="mt-1 mb-0">Buat folder lib/data, lalu buat file /favorite_database.dart</p>
+                            <figcaption class="text-muted small text-center pt-3">lib/data/favorite_database.dart (versi Bagian B)</figcaption>
+                            <img src="images/ss prak9/b/4.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);"> 
+                            <p class="mt-1 mb-0">File lib/data/favorite_database.dart dibuat. Di dalamnya terdapat kontrak FavoriteStore dan implementasi FavoriteDatabase. Tabel favorites terdiri atas id, name, data, dan saved_at. Versi database awal ditetapkan menjadi 1.</p>
+                            <p class="mt-1 mb-0">FavoriteStore menjadi kontrak operasi penyimpanan yang digunakan provider. FavoriteDatabase menjalankan operasi getAll(), insert(), dan delete(). Query getAll() mengurutkan data berdasarkan saved_at DESC sehingga favorit terbaru muncul lebih dahulu. ConflictAlgorithm.replace mencegah duplikasi ketika resep dengan id yang sama disimpan kembali.</p>
+                        </div>
+
+                        <div class="step-list-item justify-text small">
+                            <strong>5. Menghubungkan FavoriteProvider dengan database</strong>
+                            <p class="mt-1 mb-0">FavoriteProvider diubah agar menerima objek FavoriteStore melalui konstruktor. Data favorit yang sedang ditampilkan tetap disimpan di memori pada _items, sedangkan setiap perubahan diteruskan ke penyimpanan melalui _store. Method load() membaca semua data dari database saat aplikasi dibuka</p>
+                            <figcaption class="text-muted small text-center pt-3">lib/providers/favorite_provider.dart (versi Bagian B)</figcaption>
+                            <img src="images/ss prak9/b/5.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);"> 
+                            <p class="mt-1 mb-0">Perubahan penting lainnya adalah items sekarang berisi Favorite, bukan Recipe secara langsung. Karena itu, halaman Favorit perlu menggunakan item.recipe untuk mengakses nama, kategori, gambar, ataupun detail resep. Struktur UI yang sudah ada, seperti ListView.separated, Dismissible, dan RecipeImage, dapat dipertahankan dengan menyesuaikan variabel item.</p>
+                            <p class="mt-1 mb-0"><strong>Karena halaman Favorit memakai ListView.separated (Latihan 2 Modul 7)</strong></p>
+                            <p class="mt-1 mb-0">Ubah awal itemBuilder: isi favorite.items kini berupa Favorite, sedangkan resepnya ada di item.recipe. Bisa dilihat pada gambar berikut, bagian yang diubah ditandai komentar; baris lain tetap seperti kode Latihan 2 Modul 7:</p>
+                            <figcaption class="text-muted small text-center pt-3">ListView.separated pada favorite_provider.dart</figcaption>
+                            <img src="images/ss prak9/b/6.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Karena nama variabel recipe tetap sama, isi Dismissible tidak perlu diubah: key, onDismissed yang memanggil favorite.toggle(recipe), SnackBar, dan thumbnail RecipeImage tetap berjalan. toggle kini async, tetapi item sudah dihapus dari daftar sebelum await, sehingga Dismissible tetap hilang tanpa error</p>
+                            <p class="mt-1 mb-0">Halaman Favorit Kalian masih memiliki tombol Hapus semua dari Latihan 2 Modul 6 yang memanggil clear(). FavoriteProvider versi database belum memiliki clear(), sehingga baris itu error. Beri komentar dulu pada IconButton tersebut beserta method _confirmClear. clear() dibuat ulang dengan database pada Latihan 2 modul ini; setelah itu tombol boleh diaktifkan kembali.</p>
+                            <p class="mt-1 mb-0">RecipeTile, RecipeGridCard, DetailPage, dan FavoriteBadgeButton tidak perlu diubah karena tetap memakai isFavorite, toggle, dan count. </p>
+                        </div>
+
+                         <div class="step-list-item justify-text small">
+                            <strong>6. Memuat favorit di main</strong>
+                            <p class="mt-1 mb-0">Di lib/main.dart, tambahkan import berikut:</p>
+                            <figcaption class="text-muted small text-center pt-3">lib/main.dart</figcaption>
+                            <img src="images/ss prak9/b/7.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Ganti baris await settings.load(); menjadi: </p>
+                            <figcaption class="text-muted small text-center pt-3">lib/main.dart</figcaption>
+                            <img src="images/ss prak9/b/8.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Lalu ganti baris ChangeNotifierProvider(create: (context) => FavoriteProvider()), menjadi:</p>
+                            <figcaption class="text-muted small text-center pt-3">lib/main.dart</figcaption>
+                            <img src="images/ss prak9/b/9.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">test/widget_test.dart akan error, konstruktor FavoriteProvider kini membutuhkan FavoriteStore, sehingga test lama menampilkan error merah. Aplikasi tetap dapat dijalankan; test diperbaiki pada Bagian D.</p>
+                        </div>
+
+                        <p><strong>Checkpoint 2</strong></p>
+                        <div class="step-list-item justify-text small mb-5 ">
+                            <p class="mt-1 mb-0">Checkpoint 2 dilakukan dengan menampilkan Home dengan 3 resep ditandai, lalu setelah aplikasi dibuka ulang (ikon hati dan badge masih ada) dan halaman Favorit. Biarkan minimal dua favorit tersimpan untuk Bagian C.</p>
+                            <figcaption class="text-muted small text-center pt-3">Home dengan 3 resep ditandai favorite</figcaption>
+                            <img src="images/ss prak9/b/10.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <figcaption class="text-muted small text-center pt-3">Buka ulang aplikasi (ikon hati dan badge masih ada)</figcaption>
+                            <img src="images/ss prak9/b/11.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/b/12.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/b/13.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <figcaption class="text-muted small text-center pt-3">Halaman Favorit</figcaption>
+                            <img src="images/ss prak9/b/14.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                        </div>
+
+                    <div class="mt-4">
+                    <h4 class="fw-bold mb-3 pt-3" style="font-size: 1.15rem; color: var(--primary-color);">Bagian C — Catatan	Pribadi	dan	Migrasi	ke	Versi	2</h4>
+                    <p class="justify-text small mb-4">Bertujuan menambah operasi Update (catatan pribadi) dan kolom note tanpa menghapus favorit yang sudah tersimpan. </p>
+                    <p class="justify-text small mb-4">Situasi pada bagian ini sama dengan aplikasi sungguhan: versi 1 sudah terpasang di HP pengguna dan berisi data. Kolom baru harus ditambahkan melalui migrasi, karena onCreate tidak dijalankan lagi untuk file database yang sudah ada.</p>
+                    </div>
+                        
+                        <div class="step-list-item justify-text small">
+                            <strong>1. Menambahkan catatan pada model Favorite</strong>
+                            <p class="mt-1 mb-0">Ganti seluruh isi lib/models/favorite.dart. Tambahannya: field note, copyWith, dan kolom note pada toMap/fromMap. fromMap memakai map['note'] as String? ?? '' agar aman dibaca walaupun nilainya null. </p>
+                            <figcaption class="text-muted small text-center pt-3">lib/models/favorite.dart</figcaption>
+                            <img src="images/ss prak9/c/1.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Model Favorite diperbarui dengan field note yang memiliki nilai awal string kosong. Method copyWith() menghasilkan objek baru ketika catatan diubah, sedangkan toMap() dan fromMap() ikut menyimpan serta membaca kolom note.</p>
+                            <p class="mt-1 mb-0">Nilai default string kosong menjaga kompatibilitas data yang belum memiliki catatan. Pada proses fromMap(), kolom note dibaca secara nullable dan akan diisi string kosong jika nilainya null.</p>
+                        </div>
+
+                        <div class="step-list-item justify-text small">
+                            <strong>2. Memperbarui FavoriteDatabase ke versi 2</strong>
+                            <p class="mt-1 mb-0">a. Ubah komentar kontrak menjadi (Create, Read, Update, Delete), lalu tambahkan baris berikut di dalam FavoriteStore: </p>
+                            <figcaption class="text-muted small text-center pt-3">lib/database/favorite_database.dart</figcaption>
+                            <img src="images/ss prak9/c/2.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">b. Naikkan versi: </p>
+                            <figcaption class="text-muted small text-center pt-3">Menaikkan Versi</figcaption>
+                            <img src="images/ss prak9/c/3.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">c. Tambahkan onUpgrade pada OpenDatabaseOptions di _open(): </p>
+                            <figcaption class="text-muted small text-center pt-3">Menambahkan onUpgrade</figcaption>
+                            <img src="images/ss prak9/c/4.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">d. Tambahkan kolom note pada CREATE TABLE di _onCreate, setelah baris data, agar instalasi baru langsung mendapat struktur terbaru:</p>
+                            <figcaption class="text-muted small text-center pt-3">Tambahkan Kolom Note</figcaption>
+                            <img src="images/ss prak9/c/5.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">e. Tambahkan dua method berikut, _onUpgrade setelah _onCreate dan updateNote sebelum delete:</p>
+                            <figcaption class="text-muted small text-center pt-3">Method onUpgrade dan updateNote</figcaption>
+                            <img src="images/ss prak9/c/6.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Versi database dinaikkan dari 1 menjadi 2. Pada onCreate(), kolom note ditambahkan agar instalasi baru langsung memiliki struktur tabel terbaru. Pada onUpgrade(), ALTER TABLE digunakan untuk menambahkan kolom tersebut ke database lama</p>
+                            <p class="mt-1 mb-0">Kondisi oldVersion < 2 memastikan migrasi dijalankan hanya untuk database yang belum memiliki kolom note. DEFAULT string kosong memberikan nilai awal pada baris lama. Method updateNote() ditambahkan pada FavoriteStore dan FavoriteDatabase untuk memperbarui catatan pada id resep tertentu.</p>
+                        </div>
+
+                        <div class="step-list-item justify-text small">
+                            <strong>3. Menambahkan updateNote pada FavoriteProvider</strong>
+                            <figcaption class="text-muted small text-center pt-3">Di home_page.dart, tambahkan import 'package:resepku/pages/add_recipe_page.dart';</figcaption>
+                            <img src="images/ss prak9/c/7.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Provider mencari posisi favorit berdasarkan id resep. Jika data ditemukan, objek diganti menggunakan copyWith(), tampilan diperbarui melalui notifyListeners(), lalu catatan disimpan ke database. Cara ini menjaga tampilan tetap responsif sekaligus menyinkronkan perubahan ke penyimpanan lokal.</p>
+                        </div>
+
+                        <div class="step-list-item justify-text small">
+                            <strong>4. Halaman Favorit dengan catatan</strong>
+                            <p class="mt-1 mb-0">favorite_page.dart diperbarui agar menampilkan catatan pada subtitle setiap resep. Ikon catatan membuka dialog yang berisi TextField. Ketika tombol Simpan ditekan, teks dikirim ke FavoriteProvider.updateNote(). Tombol Batal menutup dialog tanpa mengubah data</p>
+                            <figcaption class="text-muted small text-center pt-3">lib/pages/favorite_page.dart </figcaption>
+                            <img src="images/ss prak9/c/8.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Halaman Favorit juga mempertahankan navigasi ke DetailPage. Dengan begitu, pengguna tetap dapat membuka bahan dan langkah memasak dari resep yang sudah tersimpan di database. Jika project sebelumnya menggunakan ListView.separated, thumbnail, dan Dismissible, struktur tersebut tetap dapat dipakai dengan mengakses item.recipe.</p>
+                        </div>
+
+                        <p><strong>Checkpoint 3</strong></p>
+                        <div class="step-list-item justify-text small mb-5 ">
+                            <p class="mt-1 mb-0">Checkpoint 3 dilakukan dengan menampilkan Halaman Favorit setelah migrasi (favorit lama masih ada), dialog catatan, dan halaman Favorit berisi catatan setelah aplikasi dibuka ulang. </p>
+                            <figcaption class="text-muted small text-center pt-3">Halaman Favorit setelah migrasi (favorit lama masih ada)</figcaption>
+                            <img src="images/ss prak9/c/9.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <figcaption class="text-muted small text-center pt-3">Menekan ikon catatan,  lalu tulis "Kurangi garam"</figcaption>
+                            <img src="images/ss prak9/c/10.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <figcaption class="text-muted small text-center pt-3">Halaman Favorit berisi catatan setelah aplikasi dibuka ulang</figcaption>
+                            <img src="images/ss prak9/c/11.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/c/12.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                        </div>
+                        
+                    <div class="mt-4">
+                    <h4 class="fw-bold mb-3 pt-3" style="font-size: 1.15rem; color: var(--primary-color);">Bagian D	— Pengujian</h4>
+                    <p class="justify-text small mb-4">Bertujuan menguji penyimpanan tanpa emulator, lalu memastikan semua fitur berjalan di aplikasi. </p>
+                    </div>
+
+                        <div class="step-list-item justify-text small">
+                            <strong>1. Memasang package pengujian</strong>
+                            <pre class="language-none">flutter pub add dev:sqflite_common_ffi dev:shared_preferences_platform_interface</pre>
+                            <p class="mt-1 mb-0">Kedua package dipasang sebagai dev_dependencies karena hanya digunakan saat pengujian. sqflite_common_ffi menyediakan implementasi SQLite untuk komputer, sedangkan shared_preferences_platform_interface memungkinkan SharedPreferencesAsync diganti dengan implementasi in-memory</p>
+                            <figcaption class="text-muted small text-center pt-3">Pasang package pengujian</figcaption>
+                            <img src="images/ss prak9/d/0.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                             <img src="images/ss prak9/d/1.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                        </div>
+
+                        <div class="step-list-item justify-text small">
+                            <strong>2. Membuat MemoryFavoriteStore</strong>
+                            <figcaption class="text-muted small text-center pt-3"> test/fakes.dart </figcaption>
+                            <img src="images/ss prak9/d/2.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">File test/fakes.dart berisi MemoryFavoriteStore yang mengimplementasikan kontrak FavoriteStore. Data disimpan dalam list di memori, sehingga widget test dapat menguji perilaku provider tanpa membuka database SQLite asli. Semua method pada kontrak, termasuk updateNote, perlu tersedia pada class ini.</p>
+                            <p class="mt-1 mb-0">Fungsi sampleFavorite() membuat data favorit contoh dari fixtures.dart. Data ini digunakan untuk menguji halaman Favorit dan catatan tanpa mengambil data dari API secara langsung.</p>
+                        </div>
+
+                        <div class="step-list-item justify-text small">
+                            <strong>4. Membuat fixtures.dart</strong>
+                            <figcaption class="text-muted small text-center pt-3"> test/fixtures.dart</figcaption>
+                            <img src="images/ss prak9/d/3.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                        </div>
+
+                        <div class="step-list-item justify-text small">
+                            <strong>5. Memperbaiki widget test </strong>
+                            <figcaption class="text-muted small text-center pt-3">widget_test.dart</figcaption>
+                            <img src="images/ss prak9/d/4.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">widget_test.dart diperbarui dengan menghapus import ThemeProvider yang sudah tidak digunakan dan menambahkan import SettingsProvider, implementasi SharedPreferences di memori, serta MemoryFavoriteStore. Fungsi buildApp() mendaftarkan provider yang dibutuhkan oleh ResepKuApp. setUp() membuat penyimpanan preferensi kosong untuk setiap test.</p>
+                            <p class="mt-1 mb-0">Modul juga meminta dua widget test tambahan: memeriksa bahwa pengaturan grid terbaca dari SharedPreferences saat aplikasi dibuka, dan memastikan favorit beserta catatan yang tersimpan muncul pada halaman Favorit.</p>
+                        </div>
+
+                         <div class="step-list-item justify-text small">
+                            <strong>6. Menambahkan unit test SettingsProvider dan FavoriteDatabase</strong>
+                            <p class="mt-1 mb-0">Buat dua file berikut:</p>
+                            <figcaption class="text-muted small text-center pt-3">test/settings_provider_test.dart</figcaption>
+                            <img src="images/ss prak9/d/5.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <figcaption class="text-muted small text-center pt-3">test/favorite_database_test.dart </figcaption>
+                            <img src="images/ss prak9/d/6.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">File test/settings_provider_test.dart menguji nilai awal pengaturan, pembacaan nilai yang pernah disimpan, dan pemanggilan listener ketika pengaturan berubah. File test/favorite_database_test.dart menguji insert, getAll, data resep, penggantian data dengan id sama, updateNote, delete, serta migrasi versi 1 ke versi 2.</p>
+                            <p class="mt-1 mb-0">Jalankan semua test: </p>
+                            <pre class="language-none">flutter test</pre>
+                            <figcaption class="text-muted small text-center pt-3">Output testnya</figcaption>
+                            <img src="images/ss prak9/d/7.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Semua test lulus (All tests passed!).</p>
+                        </div>
+                        
+                        <p><strong>Langkah D.5 — Menguji aplikasi</strong></p>
+                        <div class="step-list-item justify-text small">
+                            
+                            <p class="mt-1 mb-0">Setelah semua perubahan selesai, aplikasi dihentikan dan dijalankan kembali. Pengujian dilakukan mengikuti tujuh skenario pada modul</p>
+                            <div class="table-responsive">
+                                <table class="table table-bordered align-middle">
+                                    <thead style="background-color: #1f5b70; color: #ffffff;">
+                                    <tr>
+                                        <th scope="col" class="text-center" style="width: 5%;">No</th>
+                                        <th scope="col" style="width: 40%;">Skenario</th>
+                                        <th scope="col" style="width: 45%;">Hasil yang diharapkan</th>
+                                        <th scope="col" class="text-center" style="width: 10%;">Sesuai?</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr>
+                                        <td class="text-center">1</td>
+                                        <td>Aktifkan mode gelap, tutup dan buka aplikasi </td>
+                                        <td>Aplikasi langsung tampil gelap, tanpa berkedip terang </td>
+                                        <td class="text-center">&#10004;</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center">2</td>
+                                        <td>Tekan tombol grid di AppBar, tutup dan buka aplikasi </td>
+                                        <td>Tampilan grid tetap aktif </td>
+                                        <td class="text-center">&#10004;</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center">3</td>
+                                        <td>Tandai dua resep, tutup dan buka aplikasi</td>
+                                        <td>Ikon hati dan badge tetap </td>
+                                        <td class="text-center">&#10004;</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center">4</td>
+                                        <td>Tulis catatan pada satu favorit, tutup dan buka aplikasi </td>
+                                        <td>Catatan tetap ada </td>
+                                        <td class="text-center">&#10004;</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center">5</td>
+                                        <td>Buka detail resep dari halaman Favorit </td>
+                                        <td>Bahan dan langkah memasak tampil lengkap</td>
+                                        <td class="text-center">&#10004;</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center">6</td>
+                                        <td>Hapus favorit dari halaman Detail </td>
+                                        <td>Hilang juga dari halaman Favorit dan badge berkurang </td>
+                                        <td class="text-center">&#10004;</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center">7</td>
+                                        <td>Mode pesawat, lalu buka halaman Favorit </td>
+                                        <td>Favorit tetap tampil (data lokal, tidak butuh internet)</td>
+                                        <td class="text-center">&#10004;</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <figcaption class="text-muted small text-center pt-3">Tampilan Skenario 1</figcaption>
+                            <img src="images/ss prak9/d/8.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/d/9.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/d/10.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/d/11.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <figcaption class="text-muted small text-center pt-3">Tampilan Skenario 2</figcaption>
+                            <img src="images/ss prak9/d/12.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/d/9.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/d/13.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/d/14.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <figcaption class="text-muted small text-center pt-3">Tampilan Skenario 3</figcaption>
+                            <img src="images/ss prak9/d/15.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/d/9.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/d/16.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <figcaption class="text-muted small text-center pt-3">Tampilan Skenario 4</figcaption>
+                            <img src="images/ss prak9/d/17.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/d/18.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/d/19.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/d/20.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/d/21.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <figcaption class="text-muted small text-center pt-3">Tampilan Skenario 5</figcaption>
+                            <img src="images/ss prak9/d/22.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/d/23.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <figcaption class="text-muted small text-center pt-3">Tampilan Skenario 6</figcaption>
+                            <img src="images/ss prak9/d/24.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/d/25.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/d/26.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <figcaption class="text-muted small text-center pt-3">Tampilan Skenario 7</figcaption>
+                            <img src="images/ss prak9/d/27.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/d/28.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                        </div>
+
+
+                        <P><strong><strong>Pertanyaan Analisis</strong></strong></P>
+                        <div class="step-list-item justify-text small">
+                            <p class="mt-2 mb-2"><strong>1. Pengaturan disimpan dengan SharedPreferencesAsync, sedangkan favorit dengan SQLite. Jelaskan alasan pemilihan masing-masing. </strong><br>
+                                SharedPreferencesAsync digunakan untuk pengaturan seperti mode gelap dan tampilan grid karena datanya sederhana dan hanya berupa pasangan key-value. Pengaturan tersebut tidak memerlukan tabel relasional atau operasi pencarian yang kompleks. Sebaliknya, SQLite digunakan untuk menyimpan resep favorit karena setiap favorit memiliki beberapa atribut, seperti id, nama, data resep, waktu penyimpanan, dan catatan. SQLite juga mendukung operasi CRUD dan pengembangan struktur tabel melalui migrasi.</p>
+                            <p class="mt-4 mb-0"><strong>2. Di SettingsProvider.setGrid, notifyListeners dipanggil sebelum await setBool. Apa kelebihan urutan ini, dan apa risikonya jika penulisan ke penyimpanan gagal?</strong><br>
+                                Pemanggilan notifyListeners() sebelum await setBool membuat tampilan langsung merespons pilihan pengguna tanpa harus menunggu proses penulisan ke penyimpanan selesai. Hal ini membuat interaksi terasa lebih cepat. Namun, jika penulisan gagal, state yang tampil dapat berbeda dengan nilai yang benar-benar tersimpan. Ketika aplikasi dibuka kembali, nilai lama mungkin terbaca. Untuk aplikasi yang lebih tangguh, proses penyimpanan dapat diberi penanganan error dan state dikembalikan apabila operasi gagal.</p>
+                            <p class="mt-4 mb-0"><strong>3. Pada Bagian C, apa yang terjadi jika kolom note hanya ditambahkan di onCreate tanpa menaikkan _version? Mengapa tidak cukup meminta pengguna meng-uninstall aplikasi?</strong><br>
+                               Jika kolom note hanya ditambahkan pada onCreate() tetapi nomor versi database tidak dinaikkan, database lama tidak akan menjalankan onUpgrade() ketika dibuka kembali. onCreate() hanya dijalankan saat file database pertama kali dibuat, sehingga tabel yang sudah ada tetap tidak memiliki kolom note. Akibatnya, operasi yang membaca atau menulis kolom note dapat gagal dengan pesan no such column: note. Meng-uninstall aplikasi bukan solusi yang tepat karena tindakan tersebut dapat menghapus database dan data favorit pengguna. Migrasi diperlukan agar struktur database diperbarui tanpa kehilangan data.</p>
+                            <p class="mt-4 mb-0"><strong>4. FavoriteProvider menerima FavoriteStore, bukan FavoriteDatabase secara langsung. Jelaskan keuntungannya dengan mengacu pada widget test di Langkah D.3. </strong><br>
+                                FavoriteProvider menerima FavoriteStore agar tidak bergantung langsung pada implementasi SQLite. Saat aplikasi berjalan, FavoriteDatabase digunakan sebagai penyimpanan nyata. Namun, pada widget test, MemoryFavoriteStore dapat diberikan sebagai pengganti. Dengan demikian, test dapat menguji alur tampilan dan provider tanpa perlu membuka database perangkat. Pemisahan ini membuat kode lebih mudah diuji, dirawat, dan dikembangkan.</p>   
+                            <p class="mt-4 mb-0"><strong>5. Skenario 7 tetap berjalan dalam mode pesawat. Bagian aplikasi mana yang tetap berfungsi tanpa internet, dan bagian mana yang tidak? Mengapa?</strong><br>
+                                Dalam mode pesawat, halaman Favorit tetap dapat menampilkan daftar resep, catatan, dan jumlah favorit karena seluruh informasi tersebut sudah disimpan secara lokal di SQLite. Pengaturan mode gelap dan grid juga tetap dapat dibaca dari SharedPreferencesAsync. Namun, fitur yang membutuhkan koneksi internet, seperti mengambil resep baru dari dummyjson.com atau memuat gambar yang belum tersimpan di cache, tidak dapat dijalankan secara normal. Hal ini menunjukkan bahwa penyimpanan lokal membuat data yang sudah diunduh tetap tersedia, tetapi tidak menggantikan layanan yang memerlukan jaringan.</p>
+                            </div>
+                        
+
+                <h4 class="fw-bold mb-3 pt-5" style="font-size: 1.15rem; color: var(--primary-color);">Latihan 1 — Urutan favorit yang tersimpan</h4>
+                <p class="justify-text small mb-4">Menambahkan pilihan urutan pada halaman Favorit: "Terbaru disimpan" atau "Nama A–Z". Pilihan tetap diingat setelah aplikasi ditutup.</p>
+
+                        <div class="step-list-item justify-text small">
+                            <strong>1. Membuat enum FavoriteSort dan menambahkan pengaturan pada SettingsProvider</strong>
+                            <p class="mt-1 mb-0">Pada langkah pertama, file lib/providers/settings_provider.dart dibuka untuk menambahkan enum FavoriteSort yang memiliki dua pilihan, yaitu newest dan name. Enum ini digunakan sebagai penanda jenis pengurutan yang dipilih pengguna. Selanjutnya, pada class SettingsProvider ditambahkan key penyimpanan favorite_sort, field untuk menyimpan pilihan pengurutan, serta getter agar nilai tersebut dapat dibaca oleh halaman lain. Penambahan ini membuat pengaturan urutan favorit dikelola melalui provider yang sama dengan pengaturan aplikasi lainnya.</p>
+                            <figcaption class="text-muted small text-center pt-3">Penambahan enum FavoriteSort dan pengaturan urutan favorit pada SettingsProvider.</figcaption>
+                            <img src="images/ss prak9/lat1/1.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">  
+                            <img src="images/ss prak9/lat1/2.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);"> 
+                            <img src="images/ss prak9/lat1/3.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);"> 
+                            <p class="mt-1 mb-0">Penambahan enum membuat pilihan pengurutan memiliki dua nilai yang jelas sehingga aplikasi dapat membedakan mode Terbaru disimpan dan Nama A–Z. Key favorite_sort digunakan sebagai identitas penyimpanan preferensi, sedangkan getter memungkinkan halaman Favorit membaca pilihan yang sedang aktif tanpa mengakses variabel internal provider secara langsung.</p>
+                        </div>
+
+                        <div class="step-list-item justify-text small">
+                            <strong>2. Menambahkan penyimpanan dan pembacaan pilihan urutan</strong>
+                            <p class="mt-1 mb-0">Setelah enum dan field dibuat, langkah berikutnya adalah menambahkan proses penyimpanan pilihan pengurutan ke SharedPreferencesAsync. Pada method setFavoriteSort(), nilai enum diubah menjadi String menggunakan properti value.name, kemudian disimpan menggunakan setString(). Selain itu, method load() diperbarui agar membaca kembali nilai yang telah disimpan ketika aplikasi dijalankan. String yang diperoleh kemudian dikonversi menjadi enum menggunakan FavoriteSort.values.asNameMap(). Apabila belum terdapat pilihan yang tersimpan atau nilai tidak dikenali, aplikasi menggunakan FavoriteSort.newest sebagai nilai bawaan.</p>
+                            <figcaption class="text-muted small text-center pt-3">Implementasi penyimpanan dan pembacaan preferensi urutan favorit.</figcaption>
+                            <img src="images/ss prak9/lat1/4.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">  
+                            <img src="images/ss prak9/lat1/5.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);"> 
+                            <p class="mt-1 mb-0">Proses ini memungkinkan pilihan pengurutan tetap tersimpan meskipun aplikasi ditutup. Nilai enum disimpan sebagai String agar dapat disimpan oleh SharedPreferencesAsync, kemudian dikembalikan menjadi enum saat aplikasi dibuka kembali. Dengan demikian, aplikasi dapat mengetahui pilihan pengurutan terakhir yang digunakan tanpa meminta pengguna memilih ulang.</p>
+                        </div>
+
+                        <div class="step-list-item justify-text small">
+                            <strong>3. Menambahkan PopupMenuButton pada AppBar halaman Favorit</strong>
+                            <p class="mt-1 mb-0">Pada langkah ini, file lib/pages/favorite_page.dart dibuka untuk menambahkan PopupMenuButton pada bagian actions di dalam AppBar. Komponen tersebut digunakan untuk menampilkan menu pilihan pengurutan ketika ikon pengurutan ditekan. Menu berisi dua pilihan, yaitu Terbaru disimpan dan Nama A–Z, yang masing-masing dihubungkan dengan nilai FavoriteSort.newest dan FavoriteSort.name. Ketika pengguna memilih salah satu pilihan, callback onSelected memanggil method setFavoriteSort() milik SettingsProvider untuk menyimpan perubahan pilihan tersebut.</p>
+                            <figcaption class="text-muted small text-center pt-3">Penambahan menu pilihan pengurutan pada halaman Favorit.</figcaption>
+                            <img src="images/ss prak9/lat1/6.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">  
+                            <img src="images/ss prak9/lat1/7.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);"> 
+                            <p class="mt-1 mb-0">PopupMenuButton menyediakan pilihan pengurutan yang dapat diakses langsung dari halaman Favorit. Penggunaan SettingsProvider membuat pengelolaan preferensi tetap terpusat sehingga halaman Favorit tidak perlu menyimpan pilihan pengurutan secara terpisah. Dengan adanya menu ini, pengguna dapat mengganti urutan daftar resep sesuai kebutuhan.</p>
+                        </div>
+
+                        <div class="step-list-item justify-text small">
+                            <strong>3. Mengurutkan salinan daftar favorit</strong>
+                            <p class="mt-1 mb-0">Setelah menu pengurutan ditambahkan, langkah berikutnya adalah menerapkan proses pengurutan pada daftar resep yang ditampilkan. Di dalam builder Consumer<FavoriteProvider>, daftar favorit disalin terlebih dahulu menggunakan final items = [...favorite.items]. Salinan tersebut kemudian diurutkan berdasarkan pilihan yang aktif. Jika pilihan yang digunakan adalah FavoriteSort.newest, daftar diurutkan berdasarkan savedAt secara menurun sehingga resep yang paling baru disimpan berada di posisi teratas. Sementara itu, jika pilihan yang digunakan adalah FavoriteSort.name, daftar diurutkan berdasarkan recipe.name secara alfabetis dengan mengubah nama menjadi huruf kecil menggunakan toLowerCase() agar pengurutan tidak dipengaruhi oleh perbedaan huruf besar dan kecil.</p>
+                            <figcaption class="text-muted small text-center pt-3">Implementasi pengurutan daftar favorit berdasarkan waktu penyimpanan dan nama resep.</figcaption>
+                            <img src="images/ss prak9/lat1/8.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">  
+                            <p class="mt-1 mb-0">Daftar favorit disalin terlebih dahulu sebelum diurutkan karena favorite.items merupakan daftar baca-saja yang berasal dari FavoriteProvider. Pengurutan secara langsung terhadap daftar milik provider dapat menyebabkan error karena list tersebut tidak dapat dimodifikasi. Dengan menggunakan salinan list, proses pengurutan dapat dilakukan tanpa mengubah data asli yang dikelola oleh provider.</p>
+                        </div>
+
+
+                        <div class="step-list-item justify-text small mb-4">
+                            <strong>Output dan Pengujian</strong>
+                            <p class="mt-1 mb-0">*Disclaimer outputnya saya uji saat Latihan 1, 2, dan 3 telah selesai. Hasilnya adalah sebagai berikut:</p>
+                            <figcaption class="text-muted small text-center pt-3">Tampilan Awal home saya menandai favotite 3 resep</figcaption>
+                            <img src="images/ss prak9/lat1/10.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <figcaption class="text-muted small text-center pt-3">Halaman Favorite yang berisi 3 daftar resep</figcaption>
+                            <img src="images/ss prak8/lat1/11.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <figcaption class="text-muted small text-center pt-3">Buka ikon pengurutan pada AppBar, pilih sesuai A-Z, nama resep tersusun sesuai alfabet</figcaption>
+                            <img src="images/ss prak9/lat1/12.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <figcaption class="text-muted small text-center pt-3">Pilih Terbaru disimpan, resep yang terakhir ditambahkan berada di urutan paling atas</figcaption>
+                            <img src="images/ss prak9/lat1/13.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <figcaption class="text-muted small text-center pt-3">Pilihan urutan tetap tersimpan setelah aplikasi dibuka ulang.</figcaption>
+                            <img src="images/ss prak9/lat1/17.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/lat1/18.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/lat1/19.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                        </div>
+                        
+
+                <h4 class="fw-bold mb-3 pt-5" style="font-size: 1.15rem; color: var(--primary-color);">Latihan 2 - Hapus semua favorit</h4>
+                <p class="justify-text small mb-4">Menambahkan  ListTile "Hapus semua favorit" di halaman Pengaturan yang menampilkan jumlah favorit tersimpan. </p>
+
+                        <div class="step-list-item justify-text small mb-4">
+                            <strong>1. Menambahkan method deleteAll() pada FavoriteStore</strong>
+                            <p class="mt-1 mb-0">Pada langkah pertama, file lib/data/favorite_database.dart dibuka untuk memperbarui kontrak FavoriteStore. Di dalam abstract interface tersebut ditambahkan method deleteAll() dengan tipe pengembalian Future<void>. Method ini digunakan sebagai deklarasi operasi untuk menghapus seluruh data favorit. Penambahan method pada interface diperlukan agar setiap class yang mengimplementasikan FavoriteStore, termasuk FavoriteDatabase dan MemoryFavoriteStore, menyediakan fungsi penghapusan seluruh data.</p>
+                            <figcaption class="text-muted small text-center pt-3">Penambahan method deleteAll() pada kontrak FavoriteStore.</figcaption>
+                            <img src="images/ss prak9/lat2/1.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Method deleteAll() menjadi bagian dari kontrak penyimpanan favorit yang digunakan oleh aplikasi. Dengan adanya method tersebut, FavoriteProvider dapat menjalankan operasi penghapusan seluruh favorit tanpa harus mengetahui secara langsung jenis penyimpanan yang digunakan. Pendekatan ini juga memudahkan penggunaan penyimpanan tiruan ketika aplikasi diuji menggunakan widget test.</p>
+                        </div>
+
+                        <div class="step-list-item justify-text small mb-4">
+                            <strong>2. Mengimplementasikan deleteAll() pada FavoriteDatabase</strong>
+                            <p class="mt-1 mb-0">Setelah method ditambahkan pada interface, langkah berikutnya adalah membuat implementasinya pada class FavoriteDatabase di file yang sama. Method ini menggunakan objek database yang diperoleh melalui getter _database, kemudian menjalankan perintah db.delete(_table) untuk menghapus seluruh baris pada tabel favorites. Berbeda dengan method delete(int id) yang hanya menghapus satu resep berdasarkan ID, method deleteAll() tidak menggunakan kondisi where sehingga seluruh data favorit akan dihapus dari SQLite.</p>
+                            <figcaption class="text-muted small text-center pt-3">Implementasi penghapusan seluruh data favorit pada FavoriteDatabase.</figcaption>
+                            <img src="images/ss prak9/lat2/2.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Perintah db.delete(_table) digunakan untuk menghapus semua baris yang tersimpan pada tabel favorit. Method ini nantinya dipanggil melalui FavoriteProvider setelah pengguna menyetujui konfirmasi penghapusan. Dengan demikian, penghapusan seluruh data tidak dilakukan secara langsung ketika pengguna baru menekan menu, tetapi menunggu persetujuan terlebih dahulu.</p>
+                        </div>
+
+                        <div class="step-list-item justify-text small mb-4">
+                            <strong>3. Memperbarui MemoryFavoriteStore</strong>
+                            <p class="mt-1 mb-0">Selanjutnya, file test/fakes.dart dibuka untuk memperbarui class MemoryFavoriteStore. Karena class tersebut juga mengimplementasikan interface FavoriteStore, penambahan method deleteAll() harus diterapkan agar tidak terjadi error akibat implementasi method yang belum lengkap. Pada method ini digunakan _rows.clear() untuk mengosongkan seluruh data favorit yang tersimpan di dalam list _rows. Implementasi tersebut menggunakan penyimpanan memori dan tidak berhubungan langsung dengan database SQLite.</p>
+                            <figcaption class="text-muted small text-center pt-3">Implementasi deleteAll() pada MemoryFavoriteStore.</figcaption>
+                            <img src="images/ss prak9/lat2/3.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Method _rows.clear() digunakan untuk menghapus seluruh data favorit dari penyimpanan sementara yang digunakan selama pengujian. Implementasi ini diperlukan agar MemoryFavoriteStore tetap memenuhi kontrak FavoriteStore setelah penambahan method baru. Dengan demikian, pengujian widget tetap dapat menggunakan penyimpanan tiruan tanpa membutuhkan database SQLite sungguhan.</p>
+                        </div>
+
+                        <div class="step-list-item justify-text small mb-4">
+                            <strong>4. Menambahkan method clear() pada FavoriteProvider</strong>
+                            <p class="mt-1 mb-0">Setelah implementasi penyimpanan selesai, file lib/providers/favorite_provider.dart dibuka untuk menambahkan method clear(). Method ini digunakan sebagai penghubung antara halaman Pengaturan dan penyimpanan favorit. Di dalamnya, daftar _items dikosongkan menggunakan _items.clear(), kemudian notifyListeners() dipanggil agar seluruh widget yang menggunakan FavoriteProvider menerima pemberitahuan mengenai perubahan data. Setelah itu, method _store.deleteAll() dipanggil untuk menghapus seluruh data favorit dari penyimpanan yang digunakan.</p>
+                            <figcaption class="text-muted small text-center pt-3">Implementasi clear() untuk menghapus seluruh daftar favorit.</figcaption>
+                            <img src="images/ss prak9/lat2/4.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Method clear() bertugas menghapus data favorit dari dua tempat, yaitu daftar yang sedang digunakan aplikasi dan penyimpanan permanen. Pemanggilan notifyListeners() membuat tampilan yang menggunakan provider diperbarui sehingga jumlah favorit dan daftar resep langsung berubah. Sementara itu, pemanggilan _store.deleteAll() memastikan data yang tersimpan di SQLite juga ikut dihapus.</p>
+                        </div>
+
+                        <div class="step-list-item justify-text small mb-4">
+                            <strong>5. Menambahkan menu Hapus Semua Favorit pada SettingsPage</strong>
+                            <p class="mt-1 mb-0">Pada langkah ini, file lib/pages/settings_page.dart dibuka untuk menambahkan menu penghapusan seluruh favorit ke dalam daftar pengaturan. Menu dibuat menggunakan ListTile dengan judul Hapus semua favorit dan keterangan yang menampilkan jumlah resep favorit yang sedang tersimpan. Jumlah tersebut diperoleh dari FavoriteProvider melalui favorite.count. Menu juga dilengkapi ikon penghapusan dan dibuat tidak aktif ketika jumlah favorit bernilai nol agar pengguna tidak dapat menjalankan penghapusan ketika daftar sudah kosong.</p>
+                            <figcaption class="text-muted small text-center pt-3">Penambahan menu Hapus Semua Favorit pada halaman Pengaturan.</figcaption>
+                            <img src="images/ss prak9/lat2/5.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Menu Hapus semua favorit digunakan sebagai akses bagi pengguna untuk menghapus seluruh resep yang telah disimpan. Informasi jumlah favorit membantu pengguna mengetahui banyaknya data yang akan dihapus sebelum melakukan tindakan. Kondisi nonaktif ketika jumlah favorit nol juga mencegah pengguna menjalankan operasi penghapusan yang sebenarnya tidak diperlukan.</p>
+                        </div>
+
+                        <div class="step-list-item justify-text small mb-4">
+                            <strong>6. Menambahkan AlertDialog sebagai konfirmasi penghapusan</strong>
+                            <p class="mt-1 mb-0">Setelah menu penghapusan tersedia, langkah berikutnya adalah menambahkan dialog konfirmasi ketika pengguna menekan menu tersebut. Dialog dibuat menggunakan showDialog dengan komponen AlertDialog yang berisi judul, penjelasan mengenai penghapusan seluruh favorit, serta tombol Batal dan Hapus Semua. Apabila pengguna memilih Batal, dialog ditutup tanpa mengubah data favorit. Namun, apabila pengguna memilih Hapus Semua, proses dilanjutkan dengan memanggil method clear() dari FavoriteProvider. Pemeriksaan context.mounted juga dilakukan setelah proses asynchronous agar aplikasi tidak menggunakan context ketika halaman sudah tidak aktif.</p>
+                            <figcaption class="text-muted small text-center pt-3">Implementasi dialog konfirmasi sebelum menghapus seluruh favorit.</figcaption>
+                            <img src="images/ss prak9/lat2/6.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">AlertDialog digunakan untuk memberikan kesempatan kepada pengguna memastikan kembali tindakan yang akan dilakukan. Tombol Batal berfungsi membatalkan penghapusan, sedangkan tombol Hapus Semua melanjutkan proses penghapusan melalui FavoriteProvider. Dengan adanya dialog ini, risiko penghapusan data akibat kesalahan menekan menu dapat dikurangi.</p>
+                        </div>
+
+                        <div class="step-list-item justify-text small mb-4">
+                            <strong>Menampilkan SnackBar setelah penghapusan selesai</strong>
+                            <p class="mt-1 mb-0">Langkah terakhir dalam implementasi Latihan 2 adalah menambahkan notifikasi setelah proses penghapusan berhasil dijalankan. Setelah method clear() selesai dipanggil, aplikasi menampilkan SnackBar melalui ScaffoldMessenger.of(context).showSnackBar(). Pesan yang ditampilkan memberikan informasi bahwa seluruh resep favorit telah berhasil dihapus. Sebelum menggunakan context untuk menampilkan notifikasi, pemeriksaan context.mounted dilakukan kembali untuk memastikan halaman masih aktif.</p>
+                            <figcaption class="text-muted small text-center pt-3">Implementasi SnackBar setelah penghapusan seluruh favorit.</figcaption>
+                            <img src="images/ss prak9/lat2/7.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">SnackBar digunakan sebagai pemberitahuan kepada pengguna bahwa proses penghapusan telah selesai. Notifikasi tersebut muncul setelah method clear() berhasil dijalankan, sehingga pengguna memperoleh informasi bahwa daftar favorit telah dikosongkan. Setelah notifikasi ditampilkan, jumlah favorit dan halaman Favorit juga akan menyesuaikan dengan kondisi data yang sudah dihapus.</p>
+                        </div>
+
+                        <div class="step-list-item justify-text small mb-4">
+                            <strong>Output dan Pengujian</strong>
+                            <p class="mt-1 mb-0">*Disclaimer outputnya saya uji saat Latihan 1, 2, dan 3 telah selesai. Hasilnya adalah sebagai berikut:</p>
+                            <figcaption class="text-muted small text-center pt-3">Tampilan Awal Halaman Favorite</figcaption>
+                            <img src="images/ss prak9/lat2/8.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <figcaption class="text-muted small text-center pt-3">Halaman Pengaturan</figcaption>
+                            <img src="images/ss prak9/lat2/9.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <figcaption class="text-muted small text-center pt-3">Tekan Hapus semua favorit, dan akan muncul alert</figcaption>
+                            <img src="images/ss prak9/lat2/10.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <figcaption class="text-muted small text-center pt-3">Tekan pilihan Hapus Semua dan akan muncul snackbar bahwa semua favorit berhasil dihapus serta pada pilihan hapus semua favorit menjadi 0 resep tersimpan </figcaption>
+                            <img src="images/ss prak9/lat2/11.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <figcaption class="text-muted small text-center pt-3">halaman favorite kosong</figcaption>
+                            <img src="images/ss prak9/lat2/12.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                        </div>
+
+
+                <h4 class="fw-bold mb-3 pt-5" style="font-size: 1.15rem; color: var(--primary-color);">Latihan 3 - Migrasi	ke	versi	3 </h4>
+                <p class="justify-text small mb-4">Menambahkan kolom cooked_count (berapa kali resep sudah dimasak) dan tombol "Sudah dimasak" di halaman Favorit. </p>
+
+
+                        <div class="step-list-item justify-text small mb-4">
+                            <strong>1. Memperbarui model Favorite</strong>
+                            <p class="mt-1 mb-0">Pada langkah pertama, file lib/models/favorite.dart dibuka untuk menambahkan properti cookedCount pada class Favorite. Properti tersebut menggunakan tipe data integer dengan nilai bawaan 0 agar setiap resep favorit yang baru ditambahkan memiliki jumlah masakan awal nol. Selanjutnya, parameter cookedCount ditambahkan pada method copyWith() agar nilai penghitung dapat diperbarui tanpa mengubah informasi resep dan waktu penyimpanannya. Properti tersebut juga dimasukkan ke dalam method toMap() menggunakan nama kolom cooked_count, sedangkan pada factory Favorite.fromMap() ditambahkan proses pembacaan nilai dari database dengan nilai bawaan 0 apabila kolom belum memiliki nilai.</p>
+                            <figcaption class="text-muted small text-center pt-3">Penambahan properti cookedCount pada model Favorite.</figcaption>
+                            <img src="images/ss prak9/lat3/1.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/lat3/2.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Properti cookedCount digunakan untuk menyimpan jumlah berapa kali suatu resep telah dimasak. Nilai tersebut dimulai dari nol dan dapat berubah ketika pengguna menekan tombol Sudah dimasak. Penambahan properti pada proses konversi data juga memastikan nilai penghitung dapat disimpan ke SQLite dan dibaca kembali ketika aplikasi dijalankan.</p>
+                        </div>
+
+                        <div class="step-list-item justify-text small mb-4">
+                            <strong>2. Memperbarui versi database dan struktur tabel</strong>
+                            <p class="mt-1 mb-0">Setelah model Favorite diperbarui, file lib/data/favorite_database.dart dibuka untuk mengubah versi database menjadi 3 melalui variabel _version. Selanjutnya, struktur tabel pada method _onCreate() diperbarui dengan menambahkan kolom cooked_count bertipe INTEGER NOT NULL DEFAULT 0. Penambahan kolom ini memastikan bahwa database yang baru dibuat sudah memiliki tempat untuk menyimpan jumlah resep yang telah dimasak. Nilai DEFAULT 0 digunakan agar setiap data favorit baru memperoleh nilai awal nol meskipun nilai penghitung belum diberikan secara langsung.</p>
+                            <figcaption class="text-muted small text-center pt-3">Pembaruan versi database dan penambahan kolom cooked_count.</figcaption>
+                            <img src="images/ss prak9/lat3/3.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/lat3/4.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Versi database dinaikkan menjadi 3 karena terdapat perubahan pada struktur tabel favorites. Kolom cooked_count digunakan untuk menyimpan jumlah resep yang sudah dimasak. Sementara itu, nilai bawaan nol memastikan bahwa resep baru tidak memiliki jumlah masakan sebelum pengguna menggunakan fitur penghitung.</p>
+                        </div>
+
+                        <div class="step-list-item justify-text small mb-4">
+                            <strong>3. Menambahkan proses migrasi database versi 2 ke versi 3</strong>
+                            <p class="mt-1 mb-0">Selanjutnya, method _onUpgrade() pada FavoriteDatabase diperbarui dengan menambahkan kondisi if (oldVersion < 3). Di dalam kondisi tersebut dijalankan perintah SQL ALTER TABLE untuk menambahkan kolom cooked_count pada tabel favorites dengan tipe integer, tidak boleh bernilai null, dan memiliki nilai bawaan 0. Proses migrasi ini dilakukan ketika aplikasi menemukan database lama yang versinya masih di bawah versi 3. Dengan demikian, database yang sebelumnya sudah memiliki data favorit dan catatan tetap dapat digunakan tanpa perlu menghapus atau membuat ulang database.</p>
+                            <figcaption class="text-muted small text-center pt-3">Implementasi migrasi database dari versi 2 ke versi 3.</figcaption>
+                            <img src="images/ss prak9/lat3/5.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Migrasi database digunakan untuk menyesuaikan struktur tabel yang sudah ada dengan kebutuhan fitur baru. Kondisi oldVersion < 3 memastikan penambahan kolom hanya dilakukan pada database yang belum menggunakan versi 3. Penggunaan ALTER TABLE memungkinkan kolom baru ditambahkan tanpa menghapus baris favorit yang telah tersimpan sebelumnya. Nilai awal kolom tersebut otomatis menjadi nol untuk data favorit lama.</p>
+                        </div>
+
+                        <div class="step-list-item justify-text small mb-4">
+                            <strong>4. Menambahkan method incrementCooked() pada FavoriteStore dan FavoriteDatabase</strong>
+                            <p class="mt-1 mb-0">Pada langkah ini, method incrementCooked(int id) ditambahkan ke dalam kontrak FavoriteStore agar operasi penambahan jumlah resep yang sudah dimasak dapat digunakan oleh provider. Selanjutnya, method tersebut diimplementasikan pada class FavoriteDatabase. Implementasi menggunakan db.rawUpdate() dengan perintah SQL untuk memperbarui nilai cooked_count menjadi nilai sebelumnya ditambah satu berdasarkan ID resep yang diberikan. Parameter ID dikirim melalui placeholder ? dan whereArgs sehingga perubahan hanya diterapkan pada resep yang sesuai.</p>
+                            <figcaption class="text-muted small text-center pt-3">Implementasi incrementCooked() pada FavoriteDatabase.</figcaption>
+                            <img src="images/ss prak9/lat3/6.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/lat3/7.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Method incrementCooked() digunakan untuk menambah jumlah resep yang sudah dimasak tanpa harus membaca dan menyimpan ulang seluruh data favorit. Perintah SQL cooked_count = cooked_count + 1 membuat nilai penghitung bertambah satu setiap kali method dipanggil. Kondisi WHERE id = ? memastikan hanya data resep dengan ID yang sesuai yang diperbarui.</p>
+                        </div>
+
+                        <div class="step-list-item justify-text small mb-4">
+                            <strong>5. Menambahkan incrementCooked() pada FavoriteProvider</strong>
+                            <p class="mt-1 mb-0">Setelah method database selesai dibuat, file lib/providers/favorite_provider.dart dibuka untuk menambahkan method incrementCooked(int id). Method ini mencari posisi resep dalam daftar _items berdasarkan ID yang diberikan. Jika resep ditemukan, objek Favorite pada posisi tersebut diperbarui menggunakan copyWith() dengan nilai cookedCount yang ditambah satu. Setelah perubahan dilakukan, notifyListeners() dipanggil agar tampilan aplikasi langsung diperbarui. Selanjutnya, method _store.incrementCooked(id) dijalankan untuk menyimpan perubahan jumlah penghitung ke database SQLite.</p>
+                            <figcaption class="text-muted small text-center pt-3">Implementasi incrementCooked() pada FavoriteProvider.</figcaption>
+                            <img src="images/ss prak9/lat3/8.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">FavoriteProvider berfungsi menghubungkan perubahan data pada tampilan dengan penyimpanan SQLite. Ketika method incrementCooked() dipanggil, jumlah resep yang dimasak pada daftar yang berada di memori langsung bertambah dan perubahan diberitahukan kepada widget melalui notifyListeners(). Setelah itu, perubahan juga diteruskan ke database agar nilai penghitung tetap tersimpan ketika aplikasi ditutup.</p>
+                        </div>
+
+                        <div class="step-list-item justify-text small mb-4">
+                            <strong>6. Menampilkan jumlah resep yang sudah dimasak pada FavoritePage </strong>
+                            <p class="mt-1 mb-0">Selanjutnya, file lib/pages/favorite_page.dart dibuka untuk menambahkan informasi jumlah resep yang sudah dimasak pada setiap item favorit. Pada bagian subtitle di dalam ListTile, ditambahkan teks menggunakan nilai item.cookedCount dengan format Dimasak X kali. Selain itu, ditambahkan tombol menggunakan IconButton dengan ikon Icons.restaurant dan keterangan Sudah dimasak. Ketika tombol tersebut ditekan, aplikasi memanggil method favorite.incrementCooked(recipe.id) untuk menambah jumlah masakan berdasarkan ID resep yang dipilih. Setelah provider memperbarui data, tampilan akan menyesuaikan jumlah penghitung secara otomatis.</p>
+                            <figcaption class="text-muted small text-center pt-3">Penambahan informasi jumlah masakan dan tombol Sudah dimasak pada FavoritePage.</figcaption>
+                            <img src="images/ss prak9/lat3/9.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/lat3/10.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Penambahan teks Dimasak X kali digunakan untuk menampilkan jumlah resep yang telah dimasak oleh pengguna. Tombol dengan ikon restoran berfungsi menambah jumlah tersebut setiap kali ditekan. Perubahan ditampilkan secara langsung pada halaman Favorit karena FavoriteProvider memanggil notifyListeners() setelah nilai penghitung diperbarui.</p>
+                        </div>
+
+                        <div class="step-list-item justify-text small mb-4">
+                            <strong>7. Menambahkan unit test untuk incrementCooked dan migrasi database</strong>
+                            <p class="mt-1 mb-0">Pada langkah ini, file test/favorite_database_test.dart diperbarui untuk menambahkan pengujian terhadap fitur penghitung jumlah masakan. Pengujian pertama dilakukan dengan memasukkan resep Rendang ke database, kemudian memeriksa apakah nilai awal cookedCount adalah nol. Setelah itu, method incrementCooked() dipanggil dua kali dan hasilnya diperiksa untuk memastikan jumlah berubah menjadi satu dan kemudian dua. Pengujian berikutnya dilakukan dengan membuat database versi 2 secara manual, memasukkan data favorit lama, kemudian membuka database tersebut menggunakan FavoriteDatabase versi 3. Hasil pengujian diperiksa untuk memastikan data favorit lama tetap tersedia dan nilai cookedCount memperoleh nilai awal nol setelah proses migrasi. Setelah migrasi selesai, method incrementCooked() juga diuji untuk memastikan penghitung dapat digunakan pada database yang telah diperbarui.</p>
+                            <figcaption class="text-muted small text-center pt-3">Pengujian penambahan jumlah resep yang sudah dimasak.</figcaption>
+                            <img src="images/ss prak9/lat3/11.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Pengujian ini dilakukan untuk memastikan method incrementCooked() dapat menambah nilai penghitung secara bertahap. Pemeriksaan nilai awal dan hasil setelah method dipanggil membantu memastikan bahwa perubahan data telah berjalan sesuai fungsi. Pengujian dilakukan menggunakan SQLite versi komputer melalui sqflite_common_ffi, sehingga proses pemeriksaan database dapat dijalankan tanpa harus menggunakan emulator Android.</p>
+                            <figcaption class="text-muted small text-center pt-3">Pengujian migrasi database versi 2 ke versi 3 tanpa kehilangan data favorit.</figcaption>
+                            <img src="images/ss prak9/lat3/12.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p class="mt-1 mb-0">Pengujian migrasi dilakukan untuk memastikan bahwa penambahan kolom cooked_count tidak menghapus data favorit yang sudah tersimpan pada database versi sebelumnya. Database versi 2 dibuat terlebih dahulu dengan data Rendang, kemudian dibuka menggunakan implementasi database versi 3. Hasil yang diharapkan adalah data Rendang tetap tersedia, catatan lama tidak hilang, dan nilai cookedCount menjadi nol. Pengujian ini juga memastikan bahwa penghitung dapat digunakan setelah migrasi berhasil dilakukan.</p>
+                        
+                        </div>
+
+                        <div class="step-list-item justify-text small mb-4">
+                            <strong> Output & Pengujian</strong>
+                            <p class="mt-1 mb-0">Setelah kode selesai dimasukkan dan disimpan, buka terminal VS Code pada direktori utama project ResepKu. Jalankan perintah berikut untuk menjalankan seluruh pengujian pada file yang telah dibuat.</p>
+                            <pre class="language-none">flutter test test/favorit_database_test.dart</pre>
+                            <figcaption class="text-muted small text-center pt-3">Hasilnya semuanya berhasil</figcaption>
+                            <img src="images/ss prak9/lat3/image.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <figcaption class="text-muted small text-center pt-3">Tampilan Halaman Favorite, dan setiap resep menampilkan keterangan Dimasak 0 kali</figcaption>
+                            <img src="images/ss prak9/lat3/13.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <figcaption class="text-muted small text-center pt-3">Tombol Sudah dimasak pada resep ditekan beberapa kali dan keterang Dimasak bertambah dari yang awalnya 0</figcaption>
+                            <img src="images/ss prak9/lat3/14.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <figcaption class="text-muted small text-center pt-3">Setelah itu, aplikasi ditutup sepenuhnya dan dibuka kembali untuk memeriksa apakah jumlah resep yang sudah dimasak tetap tersimpan sesuai nilai terakhir.</figcaption>
+                            <img src="images/ss prak9/lat3/15.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/lat3/16.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="images/ss prak9/lat3/17.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
+                        </div>
+                </section>
+
+                <section class="mt-5 pt-4 border-top border-dark">
+                    <h2>E. Kesimpulan</h2>
+                    <div class="justify-text small text-muted">
+                        <p>Berdasarkan praktikum yang dilakukan, penyimpanan lokal pada aplikasi ResepKu dapat diterapkan menggunakan SharedPreferencesAsync dan SQLite sesuai jenis data yang dikelola. SharedPreferencesAsync digunakan untuk menjaga pengaturan mode gelap serta tampilan grid, sedangkan SQLite digunakan untuk menyimpan resep favorit secara lebih terstruktur. Dengan demikian, pengaturan dan favorit tetap tersedia ketika aplikasi ditutup dan dibuka kembali.</p>
+                        <p>Praktikum juga menunjukkan pentingnya migrasi database ketika struktur tabel berubah. Penambahan catatan pribadi pada database versi 2 dilakukan melalui onUpgrade sehingga data favorit yang telah tersimpan tidak perlu dihapus. Pengujian menggunakan MemoryFavoriteStore, SharedPreferences di memori, dan sqflite_common_ffi membantu memeriksa fungsi penyimpanan secara terpisah. Latihan pengurutan favorit dan penghapusan seluruh favorit melengkapi fitur aplikasi dengan tetap memanfaatkan provider dan penyimpanan lokal yang sudah dibangun.</p>
+                        </div>
+                </section>
+            </main>
+        </article>
+        <div class="d-flex justify-content-center flex-wrap gap-2 mt-5"><a href= "https://github.com/Lordyblade/2411532010_KelasB_AppMob_ResepKu/tree/praktikum9" class="btn btn-secondary rounded-pill px-4 fw-bold link-hover" target="_blank">
+    <i class="bi bi-github me-2"></i> Link Github Project
+  </a>
+</div>
+
+    </div>
+
+    
+    
+
+    <footer class="bg-white mt-auto shadow">
+        <div class="container text-center text-dark pt-5 ">
+          <div class="row text-center text-md-start">
+            
+            <div class="col-md-3 col-lg-3 col-xl-3 mx-auto mt-3">
+                <h5 class="mb-4 fw-normal text-secondary">About</h5>
+                <p class="fw-light text medium">"hustler, dreamer, and a doer. Always striving to learn, grow, and make a positive impact in the world."</p>
+                </p>
+            </div>
+            
+            <div class="col-md-2 col-lg-2 col-xl-2 mx-auto mt-3">
+                <h5 class="mb-4 fw-normal text-secondary">Quick Links</h5>
+                <p><a href="index.html" class="text-dark text-decoration-none link-hover">Home</a></p>
+                <p><a href="about.html" class="text-dark text-decoration-none link-hover">About</a></p>
+                <p><a href="portofolio.html" class="text-dark text-decoration-none link-hover">Portofolio</a></p>
+                <p><a href="kontak.html" class="text-dark text-decoration-none link-hover">Contact</a></p>
+                <p><a href="laprak.html" class="text-dark text-decoration-none link-hover">Laprak</a></p>
+            </div>
+
+            <div class="col-md-4 col-lg-3 col-xl-3 mx-auto mt-3">
+                <h5 class="mb-4 fw-normal text-secondary">Social Media</h5>
+                <a href="https://www.instagram.com/ibraahimousa/" class="link-hover p-1"><i class="bi bi-instagram text-dark link-hover"></i></a> 
+                <a href="https://www.linkedin.com/in/ibrahimousa27/" class="link-hover p-1"><i class="bi bi-linkedin text-dark link-hover"></i></a>
+                <a href="https://github.com/Lordyblade" class="link-hover p-1"><i class="bi bi-github text-dark link-hover"></i></a>
+                <a href="mailto:ciburakatoprak@gmail.com" class="link-hover p-1"><i class="bi bi-envelope text-dark link-hover"></i></a>
+                </div>
+            </div>
+                     
+         </div>
+         <div class="container">
+         <div class="row mt-4">
+         <div class="col-md-12">
+                <p class="text-center">&copy; 2025 Design by 
+                  <a href="https://www.instagram.com/ibraahimousa" class="text-warning text-decoration-none fw-bold">Ibrahim Mousa
+                  <i class="bi bi-lightning-charge text-warning"></i></a>. All Rights Reserved.</p> 
+            </div>
+          </div>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-php.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
