@@ -706,7 +706,7 @@ flutter test </pre>
                         </div>
 
                         <div class="step-list-item justify-text small mb-4">
-                            <strong>4. Memuat favorit setelah login melalui AuthGate< /strong>
+                            <strong>4. Memuat favorit setelah login melalui AuthGate</strong>
                             <p class="mt-1 mb-0">Pada file lib/pages/auth_gate.dart, halaman yang ditampilkan setelah status autentikasi diterima disesuaikan. Jika email bernilai null, aplikasi tetap menampilkan LoginPage. Jika email tersedia, aplikasi menampilkan FavoriteHomeGate. Widget FavoriteHomeGate dibuat sebagai StatefulWidget dan memanggil FavoriteProvider.load() di initState(). Dengan cara ini, data favorit baru dimuat setelah Firebase Authentication memastikan akun yang sedang aktif. FutureBuilder digunakan untuk menampilkan indikator proses selama pemuatan berlangsung, pesan kesalahan jika gagal, dan HomePage setelah data berhasil dimuat.</p>
                             <figcaption class="text-muted small text-center pt-3">Tambahkan import 'package:resepku/providers/favorite_provider.dart';.</figcaption>
                             <img src="images/ss prak10/lat3/3.png" alt="Thumbnail Java" class="img-fluid mt-2 mb-3 d-block mx-auto" style="border-radius: 6px; border: 1px solid var(--border-color);">
